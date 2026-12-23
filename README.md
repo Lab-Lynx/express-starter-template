@@ -1,17 +1,20 @@
 # Express + TypeScript Starter
 
-A small Express API written in TypeScript, tested with Jest. It includes one
-working example feature (notes) that you can read and copy from.
+A small Express API written in TypeScript, tested with Vitest. It has a
+database (Prisma with SQLite), sign-in tokens, and one working example feature
+(notes) that you can read and copy from.
 
 ## Requirements
 
-- Node.js 20 or newer (`node -v` to check)
+- Node.js 22.12 or newer (`node -v` to check)
 
 ## Setup
 
 ```bash
 npm install
 cp .env.example .env
+npm run db:migrate    # create the database file
+npm run db:seed       # add two example users and print a token for each
 ```
 
 ## Run it
@@ -48,12 +51,18 @@ npm run typecheck     # check TypeScript types
 | `npm run dev` | Start the server in watch mode |
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run the compiled build |
-| `npm test` | Run the Jest tests |
+| `npm test` | Run the tests once |
+| `npm run test:watch` | Run the tests again when you save a file |
+| `npm run db:migrate` | Update the database after you change `prisma/schema.prisma` |
+| `npm run db:seed` | Add two example users and print a token for each |
 | `npm run typecheck` | Type-check without building |
 
 ## Project structure
 
 ```
+prisma/
+  schema.prisma   the database tables
+  migrations/     how the tables changed over time
 src/
   app.ts          builds the Express app (no listen)
   server.ts       starts the server
@@ -62,9 +71,11 @@ src/
   controllers/    read the request, call a service, send the response
   services/       business logic
   validators/     zod schemas that check request bodies
-  middleware/     validation and error handling
-  utils/          small helpers (HttpError, asyncHandler)
-tests/            Jest + Supertest tests
+  middleware/     validation, sign-in check and error handling
+  lib/            the shared database client
+  utils/          small helpers (HttpError, asyncHandler, tokens)
+  generated/      made by Prisma, do not edit
+tests/            Vitest + Supertest tests
 ```
 
 ## API
@@ -77,8 +88,23 @@ tests/            Jest + Supertest tests
 | POST | `/api/notes` | Create a note (`title` required, `content` optional) |
 | PATCH | `/api/notes/:id` | Update a note |
 | DELETE | `/api/notes/:id` | Delete a note |
+| GET | `/api/users/me` | The signed-in user (needs a token) |
 
 Errors always look like `{ "error": "message" }`.
+
+## Signed-in users
+
+Put `requireAuth` in front of a route that needs a signed-in user. It reads the
+token and sets `req.user` (`id` and `role`).
+
+There is no login endpoint yet. To try a protected route, use a token from
+`npm run db:seed`. It works for one hour:
+
+```bash
+curl http://localhost:3000/api/users/me -H "Authorization: Bearer <token>"
+```
+
+In tests, make a token with `signToken` from `src/utils/token.ts`.
 
 ## Working on a task
 
@@ -95,4 +121,6 @@ the Actions tab of your repository.
 - Throw `new HttpError(404, 'message')` to return an error response.
 - Express 4 does not catch errors in `async` handlers automatically. Wrap them
   with `asyncHandler` from `src/utils/async-handler.ts`.
-- Notes are stored in memory, so they reset when the server restarts.
+- All data is in `dev.db`. To start again, delete that file and run
+  `npm run db:migrate`. Tests use their own file, so they never touch your data.
+- Commit the new folder in `prisma/migrations` when you change the schema.

@@ -1,9 +1,10 @@
 import request from 'supertest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app';
-import { resetNotes } from '../src/services/notes.service';
+import { prisma } from '../src/lib/prisma';
 
-beforeEach(() => {
-  resetNotes();
+beforeEach(async () => {
+  await prisma.note.deleteMany();
 });
 
 async function createNote(title = 'First note', content = 'Hello') {
