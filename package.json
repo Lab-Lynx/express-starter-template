@@ -5,7 +5,7 @@
   "description": "Simple Express + TypeScript + Jest starter",
   "main": "dist/server.js",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -29,12 +29,12 @@
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^20.14.0",
+    "@types/node": "^22.20.8",
     "@types/supertest": "^6.0.2",
     "prisma": "^7.10.1",
     "supertest": "^7.0.0",
     "tsx": "^4.15.0",
     "typescript": "^5.4.5",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

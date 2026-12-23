@@ -6,7 +6,7 @@ database (Prisma with SQLite), sign-in tokens, and one working example feature
 
 ## Requirements
 
-- Node.js 20.19 or newer (`node -v` to check)
+- Node.js 22.12 or newer (`node -v` to check)
 
 ## Setup
 
